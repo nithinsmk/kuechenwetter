@@ -1,13 +1,13 @@
 // The radio toy: a little pixel boombox with an old car radio for a face (after a 1970s
 // Philips: black panel, chrome trim, a cream tuning scale with a red needle, push buttons).
-// Four buttons, one per station: K (KMX169, the kitchen), 1 and 2 (NTS), A (AlHara). Each
+// Two buttons, one per station: K (KMX169, the kitchen) and A (AlHara), centred. Each
 // tap turns the dial one click; the needle slides over and that button stays pressed. While
 // it plays, the speakers pump and the whole box bounces.
 
 const PX = 2;
 const W = 46;
 const H = 24;
-const KEYS = [14, 18, 22, 26]; // left edge of each button, in grid cells
+const KEYS = [18, 24]; // left edge of each button, in grid cells (centred on the panel)
 const GLYPHS = {
   K: ['X.X', 'XX.', 'X.X'],
   1: ['XX.', '.X.', 'XXX'],

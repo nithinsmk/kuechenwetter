@@ -441,8 +441,6 @@ setInterval(tune, 4000);
 const STATIONS = [
   { id: 'kmx169', name: 'KMX169', key: 'K' },
   { id: 'alhara', name: 'Radio AlHara', key: 'A', url: 'https://stream.radioalhara.net/ra', site: 'https://www.radioalhara.net/', siteName: 'radioalhara.net' },
-  { id: 'nts1', name: 'NTS 1', key: '1', nts: '1', url: 'https://stream-relay-geo.ntslive.net/stream?client=direct', site: 'https://www.nts.live/', siteName: 'nts.live' },
-  { id: 'nts2', name: 'NTS 2', key: '2', nts: '2', url: 'https://stream-relay-geo.ntslive.net/stream2?client=direct', site: 'https://www.nts.live/', siteName: 'nts.live' },
 ];
 // Before the stations, the dial's far left: one song on loop, where everyone starts.
 const SONG = { id: 'nice', artist: 'Alabaster dePlume', title: 'Be Nice To People', file: 'alabaster-deplume-be-nice-to-people-1-48697c.mp3' };
@@ -451,7 +449,6 @@ const looping = () => dial === -1;
 const outside = () => (dial > 0 ? STATIONS[dial] : null);
 const nextDial = () => (dial === STATIONS.length - 1 ? -1 : dial + 1);
 const boombox = mountBoombox($('radio'), STATIONS.map((s) => s.key));
-let ntsShows = {}; // NTS channel -> the show on now, from their live API
 let retried = false;
 
 function drawDial() {
@@ -475,22 +472,12 @@ function creditLine() {
 
 function labelStation() {
   const s = outside();
-  const showName = s.nts ? ntsShows[s.nts] : null;
-  show($('onair'), `now playing: ${s.name}${showName ? ` – ${showName}` : ''}`);
+  show($('onair'), `now playing: ${s.name}`);
   creditLine();
   if ('mediaSession' in navigator) {
-    navigator.mediaSession.metadata = new MediaMetadata({ title: showName || s.name, artist: s.name, album: STATION });
+    navigator.mediaSession.metadata = new MediaMetadata({ title: s.name, artist: s.name, album: STATION });
   }
 }
-
-async function readNts() {
-  try {
-    const data = await fetch('https://www.nts.live/api/v2/live', { cache: 'no-store' }).then((r) => r.json());
-    ntsShows = Object.fromEntries(data.results.map((r) => [r.channel_name, r.now?.broadcast_title]));
-  } catch { ntsShows = {}; } // no show names then, just the channel
-  if (outside()?.nts) labelStation();
-}
-setInterval(() => { if (listening && outside()?.nts) readNts(); }, 60 * 1000);
 
 function labelSong() {
   show($('onair'), `now playing: ${SONG.artist} – ${SONG.title}`);
@@ -547,7 +534,6 @@ $('radio').addEventListener('click', () => {
   } else if (outside()) {
     playStation();
     labelStation();
-    if (outside().nts) readNts();
   } else {
     creditLine();
     audio.loop = false;
@@ -687,7 +673,7 @@ function enter(weather, station = 0) {
   listening = true;
   // start the sound inside the tap, or phones won't allow it
   if (looping()) playSong();
-  else if (outside()) { playStation(); labelStation(); if (outside().nts) readNts(); } else { audio.loop = false; audio.dataset.file = ''; tune(); }
+  else if (outside()) { playStation(); labelStation(); } else { audio.loop = false; audio.dataset.file = ''; tune(); }
   if (!QUIET) channel.track({ weather, since: mySince });
   $('dial').hidden = false;
   if (fromStep) flyRadio();
@@ -848,23 +834,23 @@ for (const event of ['click', 'pointerdown', 'pointerup']) {
 const SCROLL = [
   ['en', 'ltr', [
     "Our flat's radio: tune in when you like, while you work or clean, and send songs I add each day.",
-    'Radio AlHara (Bethlehem) and NTS 1 and 2 are on the dial too. Best on a computer.',
+    'Radio AlHara (Bethlehem) is on the dial too. Best on a computer.',
     'The wheel keeps our cleaning rota: when your task is done, move your clip. It turns every two weeks and shows the time left.']],
   ['ar', 'rtl', [
     'راديو شقّتنا: استمع متى شئت، وأنت تعمل أو تنظّف، وأرسل أغاني أضيفها كل يوم.',
-    'راديو الحارة (بيت لحم) و NTS 1 و 2 على المؤشّر أيضًا. أجمل على الكمبيوتر.',
+    'راديو الحارة (بيت لحم) على المؤشّر أيضًا. أجمل على الكمبيوتر.',
     'العجلة تحفظ جدول التنظيف: حين تنهي مهمّتك، حرّك مشبكك. تدور كل أسبوعين وتُظهر الوقت المتبقّي.']],
   ['ml', 'ltr', [
     'നമ്മുടെ ഫ്ലാറ്റിന്റെ റേഡിയോ: ജോലി ചെയ്യുമ്പോഴോ വൃത്തിയാക്കുമ്പോഴോ, ഇഷ്ടമുള്ളപ്പോൾ കേൾക്കൂ; പാട്ടുകൾ അയയ്ക്കൂ, ഞാൻ ദിവസവും ചേർക്കും.',
-    'റേഡിയോ അൽഹാര (ബെത്‌ലഹേം), NTS 1, 2 എന്നിവയും ഡയലിലുണ്ട്. കമ്പ്യൂട്ടറിലാണ് കൂടുതൽ നല്ലത്.',
+    'റേഡിയോ അൽഹാരയും (ബെത്‌ലഹേം) ഡയലിലുണ്ട്. കമ്പ്യൂട്ടറിലാണ് കൂടുതൽ നല്ലത്.',
     'ചക്രം നമ്മുടെ വൃത്തിയാക്കൽ മുറ ഓർത്തുവയ്ക്കുന്നു: നിങ്ങളുടെ ജോലി കഴിഞ്ഞാൽ ക്ലിപ്പ് നീക്കൂ. രണ്ടാഴ്ച കൂടുമ്പോൾ അത് തിരിയും, ബാക്കിയുള്ള സമയം കാണിക്കും.']],
   ['es', 'ltr', [
     'La radio de nuestro piso: escúchala cuando quieras, mientras trabajas o limpias, y mándame canciones que añado cada día.',
-    'Radio AlHara (Belén) y NTS 1 y 2 también están en el dial. Mejor en un ordenador.',
+    'Radio AlHara (Belén) también está en el dial. Mejor en un ordenador.',
     'La rueda lleva nuestro turno de limpieza: cuando termines tu tarea, mueve tu pinza. Gira cada dos semanas y muestra el tiempo que queda.']],
   ['ur', 'rtl', [
     'ہمارے فلیٹ کا ریڈیو: جب چاہیں سنیں، کام کرتے یا صفائی کرتے ہوئے، اور گانے بھیجیں جو میں ہر روز شامل کرتی ہوں۔',
-    'ریڈیو الحارہ (بیت لحم) اور NTS 1 اور 2 بھی ڈائل پر ہیں۔ کمپیوٹر پر زیادہ اچھا لگتا ہے۔',
+    'ریڈیو الحارہ (بیت لحم) بھی ڈائل پر ہے۔ کمپیوٹر پر زیادہ اچھا لگتا ہے۔',
     'پہیہ ہماری صفائی کی باری کا حساب رکھتا ہے: جب آپ کا کام ہو جائے، اپنی کلپ سرکائیں۔ یہ ہر دو ہفتے بعد گھومتا ہے اور باقی وقت دکھاتا ہے۔']],
 ];
 const LANG_NAMES = { en: 'English', ar: 'العربية', ml: 'മലയാളം', es: 'Español', ur: 'اردو' };
