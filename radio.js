@@ -16,6 +16,7 @@ import { catFrames, frameCanvas } from './pixelcat.js';
 import { speak } from './catspeak.js';
 import { makeTheyyam } from './theyyam.js';
 import { crinkle, startPurr, stopPurr, hiss } from './sounds.js';
+import { mountTour } from './tour.js';
 
 const WEATHERS = ['fog_before_dawn', 'clearing_by_noon', 'showers_late_afternoon', 'humid_at_dusk', 'rain_after_midnight'];
 const STATION = 'Küchenwetter';
@@ -449,6 +450,7 @@ const looping = () => dial === -1;
 const outside = () => (dial > 0 ? STATIONS[dial] : null);
 const nextDial = () => (dial === STATIONS.length - 1 ? -1 : dial + 1);
 const boombox = mountBoombox($('radio'), STATIONS.map((s) => s.key));
+const tour = mountTour({ isPhone: () => matchMedia('(max-width: 600px)').matches }); // tour.js
 let retried = false;
 
 function drawDial() {
@@ -686,10 +688,12 @@ function enter(weather, station = 0) {
   renderWeathers();
   creditLine();
   drawDial();
+  tour.show(); // the basics, pointed at, every time you come in (computers only)
 }
 
 function stopListening() {
   listening = false;
+  tour.close();
   document.body.classList.add('outside');
   myWeather = null;
   audio.pause();
