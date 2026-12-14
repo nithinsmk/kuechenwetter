@@ -220,7 +220,7 @@ export function frame(camera, controls, sphere, fit = 'both') {
   const radius = sphere.radius || 1;
   // Fit whichever is narrower, so it also fits a portrait phone screen,
   // or with 'fill', don't pull back further than 60% of the height would need.
-  const vFov = THREE.MathUtils.degToRad(camera.fov);
+  const vFov = THREE.MathUtils.degToRad(camera.userData.fitFov ?? camera.fov); // the lens it frames for
   const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect);
   const fov = fit === 'fill' ? Math.max(hFov, vFov * 0.6) : Math.min(vFov, hFov);
   const distance = radius / Math.sin(fov / 2) * 1.1;

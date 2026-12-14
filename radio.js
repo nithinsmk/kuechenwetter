@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/+esm';
 import { SUPABASE_URL, SUPABASE_KEY, AUDIO_URL } from './config.js';
-import { SCAN_DIR, createStage, progressText } from './scan.js';
+import { SCAN_DIR, createStage, progressText } from './scan.js?v=26';
 import { makeBroadcast, berlinClock, seededRandom } from './broadcast.js';
 import { mountWheel } from './wheel.js';
 import { floatTheGallery } from './floaters.js';
@@ -33,6 +33,13 @@ function show(el, text) {
 
 const stage = createStage($('stage'), { fit: 'fill' });
 const { controls, camera } = stage;
+// A wider lens than the first version: from the same spots the camera now sees 60% more
+// across (asked for on 2026-12-15). Moving the camera further back instead put scan fog
+// between it and the holder. The scan is still framed as if through the old 40° lens, so
+// every distance stays where it was.
+camera.userData.fitFov = 40;
+camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(40) / 2) * 1.6));
+camera.updateProjectionMatrix();
 
 // A slow sway across the photographed side, always round the cutlery holder. A full turn
 // would show the back of the drainer, which the phone never saw and which is mostly fog. In
